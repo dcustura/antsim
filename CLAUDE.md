@@ -10,17 +10,11 @@ The user describes an HF/VHF wire antenna in plain language (a dipole, inverted-
 5. **Tune** when the user wants a resonant or matched design: `python3 -m antsim tune …` (see below). Then put the solved dimension into `models` and rerun. Resonant frequency scales roughly as 1/length.
 6. **Report:** resonance, impedance and SWR at the design frequency, SWR<2 bandwidth, peak gain and take-off angle, F/B for beams, radiation efficiency, and any warnings. Give the model file path and the `out/<slug>/<band>/` directory.
 
-## Commands (`python3 -m antsim <command>`, or `antsim` after `pip install -e .`)
-| Command | Purpose |
-|---|---|
-| `run FILE... [--only NAME]` | Simulate. Writes `sweep.nec/.out`, `pattern.nec/.out`, `swr.png`, `pattern.png`, `azimuth.png` and `summary.md`. `python3 -m antsim FILE.py` is short for this. |
-| `tune FILE FREQ LO HI [--at antenna\|line] [--n N] [--max-r OHMS]` | The file defines `build(length)`. Scans the length, then bisects each X=0 crossing. `--at line` finds resonance at the feedline input. `--max-r` drops high-impedance resonances. Near poles, X at the line input changes fast, so use a fine scan (about 1 m steps). |
-| `multiband FILE --wire LO HI STEP [--line LO HI STEP] [--line-z0 450] [--balun N] [--coax-length/-vf/-z0/-loss] [--region 1\|2\|3] [--bands 80m,40m,…] [--max-swr 3] [--rank coverage\|minimax]` | The file defines `build(total_length)`. Finds the wire and ladder-line lengths with the lowest SWR across several bands. Leave out `--line` for coax only. Antenna impedances are cached in `out/_multiband/<file>.npz`, so trying another balun, loss or line range takes seconds. |
-| `new NAME [--from EXAMPLE]` / `examples` | Start a model from an example, or list the examples. |
-| `bands [--region N]` | IARU band edges. `$ANTSIM_REGION` sets the default region (3). |
-| `doctor` | Checks nec2c and the Python dependencies, and runs a dipole sanity check. |
-
-`$ANTSIM_OUT` overrides the output root (`out/`). Tests: `python3 -m unittest discover tests`.
+## Commands
+`python3 -m antsim --help` lists the commands (`run`, `tune`, `multiband`, `new`, `examples`, `bands`, `doctor`), and `<command> -h` gives the options. `python3 -m antsim FILE.py` is short for `run`. Notes that `--help` doesn't give:
+- `tune` and `multiband` need the file to define `build(length)`. `tune --at line` finds resonance at the feedline input, and `--max-r` drops high-impedance resonances. Near poles, X at the line input changes fast, so use a fine scan (about 1 m steps).
+- `multiband` caches antenna impedances in `out/_multiband/<file>.npz`, so trying another balun, loss or line range takes seconds. Leave out `--line` for coax only.
+- `$ANTSIM_REGION` sets the default IARU region (3), and `$ANTSIM_OUT` overrides the output root (`out/`). Tests: `python3 -m unittest discover tests`.
 
 ## Naming
 - **Model files** describe a design: `<type>_<band>[_<features>].py`, e.g. `invv_80m_apex12_ends4.py`, `trapdipole_40m-20m.py`, `dipole_multiband.py`. The type is the shape word (`dipole`, `invv`, `trapdipole`, `endfed`, `vertical`, `quad`, `delta`, `yagi<n>`). The features are what tell this design apart from others of the same type, such as the heights (`apex12_ends4`) or the mast.
@@ -62,11 +56,7 @@ The user describes an HF/VHF wire antenna in plain language (a dipole, inverted-
 - nec2c limits: card lines must be short (the code wraps CM comments at 70 characters), and file paths must be short (nec2c runs from the output directory with relative names).
 
 ## Layout
-- `antsim/`: the package. `model.py` holds the geometry and deck generation, `nec.py` runs nec2c and parses its output, `report.py` writes the summary and plots, and `cli.py` holds the commands. The `naming.py`, `tune.py`, `multiband.py`, `shapes.py`, `bands.py`, `wire_gauge.py` and `plots.py` modules hold the rest.
-- `examples/`: reference models that are known to work and are tuned to resonance. Don't edit them for user designs.
-- `models/`: the user's designs.
-- `out/`: generated results (gitignored).
-- `tests/`: unittest sanity checks.
+- `examples/` are known-good reference models, tuned to resonance. Don't edit them for user designs. User designs go in `models/` (gitignored), and results go in `out/` (gitignored).
 
 ## Visual check
 `xnec2c -i out/<slug>/<band>/pattern.nec` opens the GUI viewer, which shows the structure, currents and a 3D pattern.
